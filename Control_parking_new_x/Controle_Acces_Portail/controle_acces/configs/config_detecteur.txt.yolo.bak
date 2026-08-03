@@ -1,0 +1,26 @@
+################################################################################
+# config_detecteur.txt
+# Configuration du detecteur de vehicules (YOLOv4 sur COCO)
+# Utilise par les modules 1, 2, 3, 5 (detection primaire)
+################################################################################
+[property]
+gpu-id=0
+net-scale-factor=0.0039215697906911373
+onnx-file=../models/yolov4/yolov4.onnx
+model-engine-file=../models/yolov4/yolov4_fp16.engine
+labelfile-path=../models/yolov4/coco.names
+custom-lib-path=../models/yolov4/libnvdsinfer_custom_impl_Yolo.so
+engine-create-func-name=NvDsInferYoloCudaEngineGet
+infer-dims=3;416;416
+batch-size=1
+network-mode=2
+num-detected-classes=80
+interval=0
+gie-unique-id=1
+cluster-mode=1
+maintain-aspect-ratio=1
+
+[class-attrs-all]
+pre-cluster-threshold=0.4
+nms-iou-threshold=0.5
+topk=300

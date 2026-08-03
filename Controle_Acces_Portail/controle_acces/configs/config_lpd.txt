@@ -1,0 +1,18 @@
+################################################################################
+# config_lpd.txt — classificateur secondaire (Module 4 et 6)
+# A COMPLETER avec le modele correspondant (voir le guide d'installation).
+# Ce fichier est un modele : renseignez les chemins des modeles TAO une fois
+# telecharges et convertis en moteur TensorRT (.engine).
+################################################################################
+[property]
+gpu-id=0
+net-scale-factor=0.0039215697906911373
+# onnx-file / model-engine-file : a renseigner
+# labelfile-path : a renseigner
+# Ce classificateur s'applique aux objets du detecteur primaire (vehicules)
+process-mode=2
+network-type=1
+# gie-unique-id doit etre unique : LPD=2, LPR=3, MAKE=4, COLOR=5
+gie-unique-id=2
+# operate-on-gie-id=1 : s'applique aux vehicules (detecteur primaire)
+operate-on-gie-id=1

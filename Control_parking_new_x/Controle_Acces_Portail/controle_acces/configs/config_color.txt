@@ -1,0 +1,61 @@
+################################################################################
+# config_color.txt
+# Classificateur MULTI-TACHES (couleur + type de vehicule)
+# Modele NVIDIA TAO : multi_task (Multi-task Classification)
+# ----------------------------------------------------------------------------
+# Ce modele est un classificateur SECONDAIRE (SGIE) : il s'applique a chaque
+# vehicule detecte par le detecteur primaire. Il predit PLUSIEURS attributs
+# a la fois : la COULEUR et le TYPE de vehicule.
+#
+# Source du modele : depot NVIDIA deepstream_tao_apps (dossier multi_task).
+# Il se telecharge separement (voir la section installation du guide).
+#
+# IMPORTANT — parametres de preprocessing :
+#   Pour un modele de classification TAO, net-scale-factor, offsets et
+#   model-color-format doivent correspondre au preprocessing_mode utilise
+#   a l'entrainement. Les valeurs ci-dessous correspondent au mode "caffe"
+#   (moyenne ImageNet), qui est celui du modele multi_task d'exemple.
+################################################################################
+
+[property]
+gpu-id=0
+
+# --- Preprocessing (mode caffe, moyenne ImageNet) ---
+net-scale-factor=1.0
+offsets=103.939;116.779;123.68
+model-color-format=1
+
+# --- Modele multi-taches (a renseigner apres telechargement) ---
+# Le modele TAO est fourni en .onnx (ou .etlt sur les anciennes versions).
+onnx-file=../models/multi_task/multi_task.onnx
+model-engine-file=../models/multi_task/multi_task.onnx_b16_gpu0_fp16.engine
+# Fichier des etiquettes : chaque ligne = un attribut, valeurs separees par ';'
+# Exemple de contenu (labels.txt) :
+#   Ligne 1 (couleur) : black;blue;red;silver;white;...
+#   Ligne 2 (type)    : coupe;sedan;suv;truck;van;...
+labelfile-path=../configs/labels_multi_task.txt
+
+# --- Parametres reseau ---
+batch-size=16
+# 2 = FP16 (rapide, precision suffisante). 1 = INT8, 0 = FP32.
+network-mode=2
+
+# --- Comportement SECONDAIRE (SGIE) ---
+# process-mode=2 : classificateur secondaire (s'applique aux objets detectes)
+process-mode=2
+# network-type=1 : classificateur (pas un detecteur)
+network-type=1
+# gie-unique-id : identifiant UNIQUE de ce modele.
+#   Doit correspondre a GIE_COLOR dans le code Python. Ici : 5.
+gie-unique-id=5
+# operate-on-gie-id=1 : s'applique aux objets du detecteur primaire (id=1)
+operate-on-gie-id=1
+# operate-on-class-ids : sur quelles classes appliquer ce modele.
+#   2;3;5;7 = voiture, moto, bus, camion (classes vehicules COCO).
+operate-on-class-ids=2;3;5;7
+# classifier-async-mode=1 : classification asynchrone (meilleures perfs)
+classifier-async-mode=1
+# classifier-threshold : confiance minimale pour retenir un attribut
+classifier-threshold=0.5
+# Comme le modele fait plusieurs taches, on active le mode multi-etiquettes
+# via le post-traitement (voir le code). La couleur est la 1ere sortie.

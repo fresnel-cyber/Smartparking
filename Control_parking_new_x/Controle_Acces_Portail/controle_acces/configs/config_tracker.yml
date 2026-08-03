@@ -1,0 +1,33 @@
+%YAML:1.0
+################################################################################
+# config_tracker.yml — configuration du tracker NvDCF
+# Utilise par les modules 2, 4, 6 (suivi des vehicules)
+################################################################################
+BaseConfig:
+  minDetectorConfidence: 0.3
+TargetManagement:
+  enableBboxUnClipping: 1
+  maxTargetsPerStream: 150
+  minIouDiff4NewTarget: 0.5
+  minTrackerConfidence: 0.2
+  probationAge: 3
+  maxShadowTrackingAge: 30
+#  earlyTerminationConfidence: 0.25
+TrajectoryManagement:
+  useUniqueID: 1
+DataAssociator:
+  dataAssociatorType: 0
+  associationMatcherType: 0
+  checkClassMatch: 1
+  minMatchingScore4Overall: 0.0
+  minMatchingScore4SizeSimilarity: 0.6
+  minMatchingScore4Iou: 0.0
+  minMatchingScore4VisualSimilarity: 0.7
+  matchingScoreWeight4VisualSimilarity: 1.0
+StateEstimator:
+  stateEstimatorType: 1
+VisualTracker:
+  visualTrackerType: 1
+  useColorNames: 1
+  useHog: 1
+  featureImgSizeLevel: 3

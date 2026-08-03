@@ -1,0 +1,45 @@
+Contenu de ce dossier
+=====================
+
+characters_list.txt      DEJA PRESENT (liste de depart : 0-9 + A-Z)
+                         A remplacer par celle produite lors de
+                         l'annotation des vraies plaques beninoises.
+
+lprnet_benin.engine      A PLACER ICI apres entrainement du modele.
+
+
+AU DEMARRAGE : pas besoin de ce modele
+======================================
+
+Le systeme fonctionne des maintenant avec la lecture OCR
+(lecture_plaque.py). La precision est correcte mais imparfaite.
+C'est suffisant pour valider l'installation au portail.
+
+
+POUR UNE LECTURE FIABLE DES PLAQUES BENINOISES
+==============================================
+
+1. Collecter et annoter des plaques beninoises
+   (outils fournis dans le package du systeme complet :
+    collecter_plaques.py et annoter_plaques.py)
+
+2. Entrainer le modele avec le notebook Google Colab
+   (GPU gratuit, ~30 min)
+   -> produit lprnet_benin_final.etlt
+
+3. Sur l'AGX Orin, convertir en moteur TensorRT
+   (OBLIGATOIREMENT sur le Jetson : le moteur est
+    specifique au materiel) :
+
+     ./tao-converter -k nvidia_tlt \
+       -p image_input,1x3x48x96,4x3x48x96,16x3x48x96 \
+       -e lprnet_benin.engine \
+       lprnet_benin_final.etlt
+
+4. Placer lprnet_benin.engine dans ce dossier.
+
+5. Verifier configs/config_lpr.txt :
+     model-engine-file=../models/lpr/lprnet_benin.engine
+     labelfile-path=../models/lpr/characters_list.txt
+
+Voir : documentation/Plan_Plaques_Beninoises_Reentrainement.docx

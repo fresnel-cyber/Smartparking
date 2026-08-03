@@ -1,0 +1,45 @@
+================================================================
+  ENTRAINEMENT DU MODELE DE PLAQUES BENINOISES
+================================================================
+
+Ce dossier contient tout pour entrainer le modele de lecture
+de plaques, et passer le systeme en mode 'lprnet'.
+
+FICHIERS
+--------
+  LPRNet_Plaques_Beninoises_Colab.ipynb
+      Le notebook d'entrainement. A ouvrir dans Google Colab
+      (colab.research.google.com). Entraine le modele et
+      produit le fichier .etlt.
+
+  collecter_plaques.py
+      Ramasse automatiquement les plaques vues par la camera
+      (etape 1 : collecte).
+
+  annoter_plaques.py
+      Affiche chaque plaque et te demande ce qui est ecrit
+      dessus (etape 2 : annotation). Produit le dossier
+      dataset/ pret pour l'entrainement.
+
+  characters_list_benin.txt
+      Liste de depart des caracteres (0-9 + A-Z).
+
+
+PAR OU COMMENCER
+----------------
+  Lire d'abord le guide complet, pas a pas, pour debutant :
+    ../documentation/Guide_Entrainement_Plaques_Beninoises.docx
+
+  Il explique les 5 etapes : collecter, annoter, entrainer,
+  convertir, activer.
+
+
+LE PARCOURS EN BREF
+-------------------
+  1. collecter_plaques.py    -> des photos de plaques
+  2. annoter_plaques.py      -> dataset/ (images + labels)
+  3. notebook Colab          -> lprnet_benin_final.etlt
+  4. tao-converter (Jetson)  -> lprnet_benin.engine
+  5. MODE_LECTURE_PLAQUE='lprnet' dans controle_acces.py
+
+Details complets dans le guide ci-dessus.

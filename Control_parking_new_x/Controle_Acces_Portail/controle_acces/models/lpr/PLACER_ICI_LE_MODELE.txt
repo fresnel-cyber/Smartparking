@@ -1,0 +1,101 @@
+================================================================
+  PASSER DE L'OCR AU MODELE ENTRAINE (mode 'lprnet')
+================================================================
+
+Ce dossier contiendra le modele de lecture de plaques entraine
+sur des plaques beninoises. Tant qu'il n'est pas la, le systeme
+lit les plaques par OCR (mode par defaut) : rien a faire.
+
+
+CONTENU ACTUEL DU DOSSIER
+-------------------------
+  characters_list.txt      DEJA PRESENT (0-9 + A-Z).
+                           A remplacer par celle produite lors de
+                           l'annotation des vraies plaques.
+
+  lprnet_benin.engine      A PLACER ICI (etape 4 ci-dessous).
+
+
+================================================================
+  LES 6 ETAPES, DANS L'ORDRE
+================================================================
+
+ETAPE 1 — Collecter et annoter des plaques beninoises
+  Outils fournis dans le package du systeme complet :
+    - collecter_plaques.py  (ramasse les plaques vues par la camera)
+    - annoter_plaques.py    (tu ecris ce qui est sur chaque plaque)
+  Resultat : un dossier d'images + un characters_list.txt.
+
+ETAPE 2 — Entrainer le modele (Google Colab, GPU gratuit)
+  Ouvrir le notebook :
+    02_entrainement_plaques/LPRNet_Plaques_Beninoises_Colab.ipynb
+  Suivre les cellules. Duree : ~30 minutes.
+  Resultat : un fichier  lprnet_benin_final.etlt  (sur ton Drive).
+
+ETAPE 3 — Convertir le modele sur l'AGX Orin
+  IMPORTANT : cette conversion se fait OBLIGATOIREMENT sur le
+  Jetson, car le moteur produit est specifique au materiel.
+  Copier le .etlt sur le Jetson, puis :
+
+     ./tao-converter -k nvidia_tlt \
+       -p image_input,1x3x48x96,4x3x48x96,16x3x48x96 \
+       -e lprnet_benin.engine \
+       lprnet_benin_final.etlt
+
+ETAPE 4 — Placer les fichiers dans CE dossier
+    - lprnet_benin.engine     (produit a l'etape 3)
+    - characters_list.txt     (celui produit a l'etape 1,
+                               remplace la liste de depart)
+
+ETAPE 5 — Verifier configs/config_lpr.txt
+  Les deux lignes doivent pointer vers les bons fichiers :
+     model-engine-file=../models/lpr/lprnet_benin.engine
+     labelfile-path=../models/lpr/characters_list.txt
+
+ETAPE 6 — Activer le mode 'lprnet' dans controle_acces.py
+  *** C'EST L'ETAPE A NE PAS OUBLIER ***
+  Ouvrir controle_acces.py, trouver la ligne :
+
+     MODE_LECTURE_PLAQUE = 'ocr'
+
+  et la remplacer par :
+
+     MODE_LECTURE_PLAQUE = 'lprnet'
+
+  C'est ce reglage qui dit au systeme d'utiliser le modele
+  entraine au lieu de l'OCR. Sans lui, le systeme continue
+  d'utiliser l'OCR meme si le modele est present.
+
+
+================================================================
+  VERIFIER QUE CA MARCHE
+================================================================
+
+Relancer :   python3 controle_acces.py
+
+Au demarrage, le bandeau doit afficher :
+   Lecture des plaques : LPRNET  (modele LPRNet beninois)
+
+Au premier lancement, le moteur se construit (3-4 min, ecran
+fige : c'est normal).
+
+Si tu vois une erreur "Failed to open ... .engine", c'est que
+le fichier lprnet_benin.engine n'est pas au bon endroit, ou que
+le chemin dans config_lpr.txt est faux. Reprends l'etape 4 et 5.
+
+
+================================================================
+  REVENIR A L'OCR
+================================================================
+
+A tout moment, pour repasser a l'OCR (par exemple si le modele
+donne de mauvais resultats), remettre dans controle_acces.py :
+
+     MODE_LECTURE_PLAQUE = 'ocr'
+
+Aucune autre modification necessaire.
+
+
+Voir aussi :
+  documentation/Guide_Cameras_Controle_Acces.docx (section 7)
+  documentation/Plan_Plaques_Beninoises_Reentrainement.docx

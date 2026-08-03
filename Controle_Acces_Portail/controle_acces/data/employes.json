@@ -1,0 +1,14 @@
+{
+  "CD5678RB": {
+    "nom": "Chef Protocole",
+    "service": "Protocole"
+  },
+  "EF9012RB": {
+    "nom": "Responsable Securite",
+    "service": "Securite"
+  },
+  "AB1234RB": {
+    "nom": "Directeur Cabinet",
+    "service": "Direction"
+  }
+}

@@ -1,0 +1,48 @@
+################################################################################
+# config_lpr.txt — LECTURE de la plaque (LPRNet)
+# Classificateur secondaire (SGIE) : lit les caracteres de la plaque
+# ----------------------------------------------------------------------------
+# DEUX MODES POSSIBLES :
+#
+# MODE 1 (demarrage) — OCR generaliste :
+#   Ne pas utiliser ce fichier. La lecture se fait par lecture_plaque.py
+#   (PaddleOCR), qui lit les caracteres latins sans entrainement.
+#
+# MODE 2 (production) — modele LPRNet beninois entraine :
+#   Apres avoir entraine le modele avec le notebook Colab
+#   (02_entrainement_plaques/), renseigner ci-dessous le chemin du modele
+#   converti en moteur TensorRT sur l'AGX Orin.
+################################################################################
+
+[property]
+gpu-id=0
+net-scale-factor=0.00392156862745098
+
+# --- Modele LPRNet beninois (a renseigner apres entrainement Colab) ---
+# 1. Entrainer avec LPRNet_Plaques_Beninoises_Colab.ipynb -> produit .etlt
+# 2. Convertir le .etlt en .engine sur l'AGX Orin avec tao-converter
+# 3. Renseigner le chemin ci-dessous :
+model-engine-file=../models/lpr/lprnet_benin.engine
+labelfile-path=../models/lpr/characters_list.txt
+
+# tlt-encoded-model=../models/lpr/lprnet_benin.etlt
+# tlt-model-key=nvidia_tlt
+
+# --- Parametres LPRNet ---
+# Entree : image RGB 96x48 (largeur x hauteur)
+infer-dims=3;48;96
+batch-size=16
+# 2 = FP16
+network-mode=2
+# process-mode=2 : classificateur secondaire (sur les plaques detectees)
+process-mode=2
+# network-type=1 : classificateur
+network-type=1
+# gie-unique-id=3 : identifiant unique (LPR = 3, correspond au code)
+gie-unique-id=3
+# operate-on-gie-id=2 : s'applique aux plaques detectees par LPDNet (id=2)
+operate-on-gie-id=2
+# Type de sortie : sequence de caracteres
+output-blob-names=output_bbox/BiasAdd;output_cov/Sigmoid
+classifier-async-mode=0
+classifier-threshold=0.5
